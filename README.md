@@ -1,4 +1,4 @@
-<h1 align="center">NIFv2</h1>
+<p align="center"><img src="docs/wordmark.svg" width="190" alt="NIFv2"></p>
 <p align="center"><strong>Estimate surface normals from an XYZ point cloud and inspect where they go wrong.</strong></p>
 <p align="center">
   <a href="https://taz33m.github.io/nifv2/"><strong>Open the 3D comparison ↗</strong></a> ·
@@ -24,7 +24,7 @@ python -m pip install 'numpy>=1.26,<3' 'scipy>=1.12,<2'
 python cloud.py --example crease --output runs/fold
 ```
 
-Open `runs/fold/index.html` in a browser. Drag either cloud to rotate both. Click a percentage to isolate that error range. The solid line shows the reference and the dashed line shows the estimate.
+Open `runs/fold/index.html` in a browser. Drag either cloud to rotate both. Adjust the dot size or turn on **Show normals** to see the estimated directions across the surface. Click a percentage to isolate that error range. The solid line shows the reference and the dashed line shows the estimate.
 
 For your own scan, supply at least 128 finite XYZ rows in a whitespace-delimited file, headerless CSV or numeric NumPy array. Optional columns 4–6 must be unit reference normals in the same row order. They are used only for scoring.
 

@@ -72,6 +72,15 @@ def check_page(page, url, width):
         expect(el("#clear")).to_be_hidden()
     view = el("#plots canvas").first
     before = view.screenshot()
+    el("#field").check()
+    assert view.screenshot() != before
+    el("#field").uncheck()
+    el("#size").press("End")
+    assert view.screenshot() != before
+    el("#reset").click()
+    expect(el("#size")).to_have_value("100")
+    expect(el("#field")).not_to_be_checked()
+    assert view.screenshot() == before
     view.press("ArrowLeft")
     assert view.screenshot() != before
     el("#reset").click()

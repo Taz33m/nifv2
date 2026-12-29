@@ -3,19 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NIFv2</title>
+<title>NIFv2 · Surface normals</title>
+<meta name="theme-color" content="#090b0e">
 <style>
 :root {
-  --ink: #121417;
-  --muted: #58616a;
-  --rule: #d5d9dc;
-  --control: #eef1f3;
+  color-scheme: dark;
+  --surface: #090b0e;
+  --ink: #edf3f4;
+  --muted: #9ca9b3;
+  --rule: #2a3037;
+  --control: #1b242b;
+  --accent: #6ff1d2;
+  --estimate: #f8b8ff;
   --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --gap: clamp(16px, 2vw, 36px);
 }
 * { box-sizing: border-box }
 body {
-  background: #fff;
+  background: var(--surface);
   color: var(--ink);
   font: 14px/1.4 "Helvetica Neue", Helvetica, Arial, sans-serif;
   margin: auto;
@@ -24,12 +29,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 h1, h2, p, dl, dd { margin: 0 }
-h1 { font-size: clamp(26px, 2.4vw, 38px); line-height: 1.1; letter-spacing: -.055em; font-weight: 600 }
+h1 { font-size: clamp(20px, 1.95vw, 31px); line-height: 1.1; letter-spacing: -.055em; font-weight: 600 }
 h2 { font-size: 18px; letter-spacing: -.035em; font-weight: 600 }
 button, select, input { color: inherit; font: inherit; border: none; background: transparent; border-radius: 0 }
 button, select { cursor: pointer }
 button:hover:enabled, select:hover:enabled { background: var(--control) }
-:focus-visible { outline: 2px solid #155af7; outline-offset: 2px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 button:disabled, select:disabled { cursor: default; opacity: 1 }
 svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; flex: none }
 .row { display: flex; align-items: center; gap: 10px }
@@ -37,11 +42,15 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.55; flex
 .fine { color: var(--muted); font-size: 13px }
 .mono { font: 12px/1.4 var(--mono) }
 .tag { color: var(--muted); text-transform: uppercase; font: 11px/1.25 var(--mono); letter-spacing: .055em }
-.badge { display: inline-grid; place-items: center; color: white; background: var(--ink); width: 22px; height: 22px; font: bold 13px var(--mono); flex: none }
+.badge { display: inline-grid; place-items: center; color: var(--accent); border: 1px solid #355f58; background: #12201f; width: 22px; height: 22px; font: bold 13px var(--mono); flex: none }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-header { padding: clamp(12px, 1.9vh, 27px) 0; border-bottom: 2px solid }
+header { padding: clamp(12px, 1.9vh, 27px) 0; border-bottom: 1px solid var(--rule) }
 header a { color: var(--muted); text-decoration: none; margin-left: 5px; padding: 5px; gap: 3px !important }
-header a:hover { color: var(--ink); text-decoration: underline }
+header a:hover { color: var(--accent) }
+#wordmark { flex: none; width: clamp(90px, 8.8vw, 132px); color: var(--accent); margin-right: 7px }
+#wordmark circle { fill: currentColor; stroke: none }
+#wordmark + h1 { font-weight: 500; letter-spacing: -.04em }
+option { background: #11171c; color: var(--ink) }
 .picker { display: flex; align-items: center; min-width: 0; position: relative }
 .picker svg { position: absolute; right: 10px; pointer-events: none; stroke-width: 2 }
 select {
@@ -56,24 +65,35 @@ select {
 select:disabled + svg { display: none }
 #shape { min-height: 38px; border: 1px solid var(--rule); padding-left: 12px; font-size: 15px }
 #controls { gap: 16px }
-#reset { height: 38px; border: 1px solid; padding: 0 14px; font-weight: 500; gap: 7px }
-#reset:hover { background: var(--ink); color: white }
+#reset { height: 38px; border: 1px solid var(--rule); padding: 0 14px; font-weight: 500; gap: 7px }
+#reset:hover { background: var(--control); color: var(--accent) }
 #intro { padding: 10px 0; border-bottom: 1px solid var(--rule); gap: 18px }
-#count { white-space: nowrap; color: var(--ink) }
+#count { white-space: nowrap; color: var(--accent) }
+#count::before { content: ""; display: inline-block; width: 14px; height: 14px; margin-right: 7px; background: radial-gradient(circle, currentColor 1px, transparent 1.3px) 0 0 / 4.5px 4.5px; vertical-align: -2px }
+#display { gap: 16px; margin-right: 10px; white-space: nowrap }
+#display label { font-size: 13px; color: var(--muted); gap: 7px; cursor: pointer }
+#display input { accent-color: var(--accent); margin: 0; cursor: pointer }
+#display input[type=checkbox] { width: 15px; height: 15px }
+#size { width: clamp(55px, 6.4vw, 100px) }
+#size-label svg { width: 25px; fill: var(--muted); stroke: none }
+#controls { flex-wrap: wrap }
+#controls > .tag { display: none }
+#controls .picker, #reset, #worst, #stepper { background: #10151a }
 #description { border-left: 1px solid var(--rule); padding-left: 12px; overflow-wrap: anywhere }
 #gestures { gap: 18px; white-space: nowrap }
 #gestures span { gap: 6px }
 .split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
 .split > :first-child { padding-right: var(--gap) }
 .split > :last-child { padding-left: var(--gap); border-left: 1px solid var(--rule) }
-#plots, #details { border-bottom: 1px solid }
+#plots, #details { border-bottom: 1px solid var(--rule) }
 #plots.single { grid-template-columns: 1fr }
 #plots.single > :first-child { padding-right: 0 }
 .method { padding: 8px 0 0; min-height: 52px }
 .method label { min-width: 0; gap: 7px }
 .method select { font-size: clamp(19px, 1.75vw, 29px); font-weight: 550; letter-spacing: -.045em }
 .mean { white-space: nowrap; gap: 12px }
-.mean output { font-size: clamp(26px, 2.55vw, 43px); letter-spacing: -.05em; line-height: 1; font-weight: 500 }
+.mean output { font: clamp(26px, 2.4vw, 40px)/1 var(--mono); letter-spacing: -.065em }
+.method .picker svg { color: var(--muted) }
 canvas { display: block; width: 100%; height: clamp(240px, calc(96svh - 406px), 680px); cursor: grab; touch-action: none }
 canvas:active { cursor: grabbing }
 dl { display: flex; justify-content: space-between; padding: 10px 0 11px; border-top: 1px solid var(--rule) }
@@ -90,17 +110,17 @@ th, td { padding: 0 }
 #bins { table-layout: fixed; margin-top: 28px }
 #bins col:first-child { width: 32px }
 #bins tbody th { height: 26px }
-#bins thead td { height: 9px; position: relative; border-right: 1px solid white }
+#bins thead td { height: 9px; position: relative; border-right: 1px solid var(--surface) }
 #bins thead span { position: absolute; left: 0; bottom: 13px; transform: translateX(-50%); font-size: 12px; color: var(--muted) }
 #bins thead .end { left: auto; right: 0; transform: none }
 #bins tbody tr:first-child > * { padding-top: 6px }
 #bins button { position: relative; width: calc(100% - 1px); height: 30px; padding: 0; font-size: 13px }
 #bins button:disabled { color: var(--muted) }
 #bins button::before { content: ""; position: absolute; bottom: 2px; left: 0; width: var(--share); height: 2px; background: var(--color) }
-#bins button[aria-pressed="true"] { color: white; background: var(--ink) }
+#bins button[aria-pressed="true"] { color: var(--surface); background: var(--accent) }
 #bins .badge { width: 19px; height: 19px; font-size: 12px }
 #shading { margin-top: 16px }
-#tone { height: 9px; margin-bottom: 6px; background: linear-gradient(90deg,#15bba8,#2031bb) }
+#tone { height: 9px; margin-bottom: 6px; background: linear-gradient(90deg,#5872b6,#7ef6da) }
 #point-heading { flex-wrap: wrap; gap: 8px }
 #worst { height: 32px; font-size: 13px; padding-inline: 10px; border: 1px solid var(--rule) }
 #angle { white-space: nowrap }
@@ -118,10 +138,27 @@ th, td { padding: 0 }
 #directions tbody td:nth-child(5) { font-weight: bold }
 #coordinates { color: var(--muted) }
 #directions .key { display: inline-block; width: 21px; border-top: 2px solid; margin-right: 8px; vertical-align: middle }
-#directions .estimate { border-top: 3px dashed #ca1260 }
+#directions .estimate { border-top: 2px dashed var(--estimate) }
 footer { padding: 10px 0 }
 footer span { text-align: right }
 [hidden] { display: none !important }
+@media (min-width: 721px) and (max-width: 990px) {
+  #display { gap: 9px; margin-right: 0 }
+  #controls { gap: 8px }
+  #wordmark { width: 70px; margin: 0 }
+  header .row { gap: 6px }
+  #reset { padding-inline: 8px }
+  header a { margin-left: 0 }
+  #shape { padding-left: 6px }
+}
+@media (min-width: 721px) and (max-width: 845px) {
+  #wordmark + h1 { font-size: 17px }
+  header a span, #size-label svg, #reset svg { display: none }
+  #shape { font-size: 13px }
+  #display { gap: 6px }
+  #size { width: 48px }
+  #size-label::before { content: "Size" }
+}
 @media (max-width: 1080px) {
   :root { --gap: 15px }
   body { padding-inline: 2.5vw }
@@ -153,11 +190,18 @@ footer span { text-align: right }
   #stepper button { width: 38px; height: 34px }
   canvas { height: clamp(250px, 42vw, 385px) }
 }
-@media (max-width: 690px) {
+@media (max-width: 720px) {
   :root { --gap: 10px }
   body { padding-inline: 14px }
   header { flex-direction: column; align-items: stretch !important; padding-block: 18px 14px; gap: 16px !important }
   #controls .picker { flex: 1 }
+  #wordmark { width: 83px; margin-right: 2px }
+  header a { padding-inline: 0 }
+  #display { order: 3; width: 100%; justify-content: space-between; margin: 0; min-height: 24px }
+  #size-label::before { content: "Point size" }
+  #size-label svg { display: none }
+  #size { width: clamp(64px, 25vw, 160px) }
+  #count::before { display: none }
   header > :first-child { gap: 7px }
   header a { margin-left: auto }
   #reset { padding-inline: 9px; white-space: nowrap }
@@ -200,7 +244,9 @@ footer span { text-align: right }
   #gestures svg { display: none }
   .method .badge { width: 15px; height: 17px; font-size: 11px }
   .method select { padding-left: 0; font-size: 12px }
-  h1 { font-size: 23px }
+  h1 { font-size: 17px }
+  #wordmark { width: 70px }
+  header a span { display: none }
   #directions .key { width: 11px }
   #directions tbody th { font-size: 11px }
   #directions, #count { font-size: 10px }
@@ -211,22 +257,24 @@ footer span { text-align: right }
 <body>
 <header class="row between">
   <div class="row">
-    <svg width="39" height="36" viewBox="0 0 40 36" aria-hidden="true" stroke-width="1.4">
-      <g transform="rotate(-29 20 18)">
-        <ellipse cx="20" cy="18" rx="18" ry="12"/>
-        <ellipse cx="20" cy="18" rx="18" ry="6"/>
-        <ellipse cx="20" cy="18" rx="10" ry="12"/>
-        <path d="M20 1v34"/>
-      </g>
-    </svg>
+    <svg id="wordmark" viewBox="0 0 58 14" role="img" aria-label="NIFv2"></svg>
     <h1>Surface normals</h1>
     <a href="https://github.com/Taz33m/nifv2" class="row mono" target="_blank" rel="noopener noreferrer" aria-label="NIFv2 on GitHub">
-      NIFv2
+      <span>GitHub</span>
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>
     </a>
   </div>
   <div id="controls" class="row">
-    <label for="shape" class="tag">Shape</label>
+    <div id="display" class="row">
+      <label id="size-label" class="row" title="Point size">
+        <svg viewBox="0 0 25 14" width="25" height="14" aria-hidden="true">
+          <circle cx="2" cy="7" r="1.2"/><circle cx="9" cy="7" r="2.1"/><circle cx="20" cy="7" r="3.7"/>
+        </svg>
+        <input id="size" type="range" min="50" max="200" value="100" step="10" aria-label="Point size">
+      </label>
+      <label class="row"><input id="field" type="checkbox">Show normals</label>
+    </div>
+    <label for="shape" class="visually-hidden">Shape</label>
     <div class="picker">
       <select id="shape"></select>
       <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
@@ -334,7 +382,22 @@ footer span { text-align: right }
 const $ = selector => document.querySelector(selector);
 const {methods, cases} = JSON.parse($("#normal-data").textContent);
 const edges = [0, 1, 5, 10, 20, 40, 60, 90];
-const colors = ["#263acd", "#0085dd", "#00ad9e", "#a5bb24", "#ffb000", "#fa5423", "#c70a62"];
+const colors = ["#6ff1d2", "#40c0ff", "#9893ff", "#dd95ff", "#ffe47a", "#ff9d50", "#ff5165"];
+
+// Each glyph uses the same point lattice. Keep the label accessible on the SVG.
+const glyphs = [
+  [17,25,25,21,19,19,17], [31,4,4,4,4,4,31], [31,16,16,30,16,16,16],
+  [0,0,17,17,10,10,4], [14,17,1,2,4,8,31]
+];
+glyphs.forEach((rows, g) => rows.forEach((bits, y) => {
+  for (let x = 0; x < 5; x++) if (bits & (16 >> x)) {
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("cx", 1 + 2*x + 12*g);
+    dot.setAttribute("cy", 1 + 2*y);
+    dot.setAttribute("r", .8);
+    $("#wordmark").append(dot);
+  }
+}));
 const panels = [];
 let cloud, labelled, xyz, selected, filter, included, yaw, pitch, frame;
 let directionRows = [];
@@ -554,7 +617,9 @@ function project(width, height) {
     rz = Math.max(rz, Math.abs(z));
   }
   const scale = .43 * Math.min(width / (rx || 1e-9), height / (ry || 1e-9));
-  const radius = Math.max(1.1, Math.min(5, Math.sqrt(rx*ry*1.38 / xyz.length) * scale));
+  // Preserve gaps between samples, including across different pixel densities.
+  const radius = Math.max(.85, Math.min(2.6, Math.sqrt(rx*ry / xyz.length) * scale * .64))
+    * Number($("#size").value) / 100;
   for (const p of coords) {
     p[0] = width/2 + scale*p[0];
     p[1] = height/2 + scale*p[1];
@@ -590,25 +655,55 @@ function drawPanel(panel, ratio) {
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   ctx.clearRect(0,0,width,height);
+  // Registration marks and a sparse screen-space grid remain fixed while the
+  // data rotates. Grid spacing is in screen pixels, not world coordinates.
+  ctx.fillStyle = "#232b32";
+  const grid = width < 300 ? 18 : 24;
+  for (let x = width/2 % grid; x < width; x += grid)
+    for (let y = height/2 % grid; y < height; y += grid)
+      ctx.fillRect(Math.floor(x), Math.floor(y), 1, 1);
+  ctx.strokeStyle = "#44515c";
+  ctx.lineWidth = 1;
+  for (const u of [-1,1]) for (const v of [-1,1]) {
+    const x = u < 0 ? 1 : width - 1, y = v < 0 ? 12 : height - 12;
+    ctx.beginPath();
+    ctx.moveTo(x - u * 9, y);
+    ctx.lineTo(x, y);
+    ctx.lineTo(x, y - v * 9);
+    ctx.stroke();
+  }
+  const field = $("#field").checked;
+  const stride = Math.max(1, Math.ceil(order.length / (width < 300 ? 75 : 210)));
   for (const index of order) {
     const [x,y,z] = coords[index];
     const depth = .5 + .5*z;
-    const r = radius * (.75 + .35*depth);
-    ctx.globalAlpha = (included && !included[index]) ? .045 : .18 + .82*depth;
+    const r = radius * (.52 + .56*depth);
+    const visible = !included || included[index];
+    ctx.globalAlpha = !visible ? .062 : .19 + .81*depth;
     if (labelled) ctx.fillStyle = colors[panel.bins[index]];
     else {
       const t = Math.min(1, Math.abs(rotate(panel.pred[index])[2]));
-      ctx.fillStyle = 'rgb(' + (21+11*t) + ',' + (187-138*t) + ',' + (168+19*t) + ')';
+      ctx.fillStyle = 'rgb(' + (88+38*t) + ',' + (114+132*t) + ',' + (182+36*t) + ')';
     }
     ctx.beginPath();
     ctx.arc(x, y, r, 0, Math.PI*2);
     ctx.fill();
+    if (field && visible && index % stride === 0) {
+      const [dx,dy] = rotate(panel.pred[index]);
+      const len = Math.min(width,height) * .043;
+      ctx.beginPath();
+      ctx.moveTo(x-dx*len, y-dy*len);
+      ctx.lineTo(x+dx*len, y+dy*len);
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
   }
   ctx.globalAlpha = 1;
   if (width > 260) {
     ctx.save();
     ctx.translate(36, height-36);
-    ctx.fillStyle = "#39414a";
+    ctx.fillStyle = "#c4d2dc";
     ctx.strokeStyle = "#838c94";
     ctx.lineWidth = 1;
     ctx.textAlign = "center";
@@ -634,22 +729,22 @@ function drawPanel(panel, ratio) {
     ctx.lineTo(x*length, y*length);
     ctx.setLineDash(dashed ? [6,4] : []);
     ctx.lineWidth = 5;
-    ctx.strokeStyle = "#ffffff";
+    ctx.strokeStyle = "#06080a";
     ctx.stroke();
     ctx.lineWidth = dashed ? 3 : 2;
     ctx.strokeStyle = color;
     ctx.stroke();
   }
-  if (labelled) line(cloud.truth[selected], "#121417", false);
-  line(panel.pred[selected], "#ca1260", true);
+  if (labelled) line(cloud.truth[selected], "#ffffff", false);
+  line(panel.pred[selected], "#f8b8ff", true);
   ctx.setLineDash([]);
   ctx.beginPath();
   ctx.arc(0,0,Math.max(5, radius + 3),0,Math.PI*2);
   ctx.lineWidth = 4;
-  ctx.strokeStyle = "white";
+  ctx.strokeStyle = "#06080a";
   ctx.stroke();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = "#121417";
+  ctx.strokeStyle = "white";
   ctx.stroke();
   ctx.restore();
 }
@@ -753,7 +848,13 @@ $("#clear").onclick = () => setFilter(null);
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && filter) setFilter(null);
 });
-$("#reset").onclick = resetView;
+$("#size").oninput = scheduleDraw;
+$("#field").onchange = scheduleDraw;
+$("#reset").onclick = () => {
+  $("#size").value = 100;
+  $("#field").checked = false;
+  resetView();
+};
 $("#shape").replaceChildren(...cases.map(c => new Option(c.title, c.key)));
 $("#shape").selectedIndex = Math.min(1, cases.length - 1);
 $("#shape").disabled = cases.length === 1;
