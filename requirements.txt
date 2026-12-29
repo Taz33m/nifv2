@@ -1,4 +1,4 @@
-torch
-pytorch-lightning
-numpy
-matplotlib
+torch>=2.6,<3
+pytorch-lightning>=2.6,<3
+numpy>=1.26,<3
+matplotlib>=3.8,<4

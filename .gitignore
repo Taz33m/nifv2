@@ -5,3 +5,6 @@ __pycache__/
 nif_env/
 lightning_logs/
 .history
+
+runs/
+.venv/
